@@ -1,6 +1,7 @@
 from functools import lru_cache
+from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,10 +16,45 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/portfolio"
     test_database_url: str | None = None
     cors_origins: str = "http://localhost:4173,http://127.0.0.1:4173"
+    admin_jwt_secret: SecretStr | None = None
+    admin_jwt_ttl_minutes: int = Field(default=15, ge=5, le=60)
+    admin_cookie_secure: bool = False
+    admin_cookie_samesite: Literal["lax", "strict", "none"] = "lax"
+    admin_login_max_attempts: int = Field(default=5, ge=3, le=20)
+    admin_login_window_minutes: int = Field(default=15, ge=1, le=60)
+    admin_login_lockout_minutes: int = Field(default=15, ge=1, le=240)
+
+    @field_validator("admin_jwt_secret", mode="before")
+    @classmethod
+    def empty_jwt_secret_is_unset(cls, value: object) -> object:
+        return None if value == "" else value
+
+    @field_validator("admin_jwt_secret")
+    @classmethod
+    def require_long_jwt_secret(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None and len(value.get_secret_value()) < 32:
+            raise ValueError("ADMIN_JWT_SECRET must contain at least 32 characters.")
+        return value
+
+    @model_validator(mode="after")
+    def validate_cookie_settings(self) -> "Settings":
+        if self.admin_cookie_samesite == "none" and not self.admin_cookie_secure:
+            raise ValueError("ADMIN_COOKIE_SECURE must be true when SameSite is none.")
+        if self.app_env.lower() in {"production", "prod"} and not self.admin_cookie_secure:
+            raise ValueError("ADMIN_COOKIE_SECURE must be true in production.")
+        return self
 
     @property
     def allowed_origins(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def admin_cookie_name(self) -> str:
+        return "portfolio_admin_session"
+
+    @property
+    def admin_cookie_path(self) -> str:
+        return "/api/v1/admin"
 
 
 @lru_cache

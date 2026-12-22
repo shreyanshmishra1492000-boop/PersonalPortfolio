@@ -4,14 +4,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
-from app.routers import contact, health, projects, skills
+from app.routers import admin_auth, admin_content, contact, health, projects, skills
 
 settings = get_settings()
 
 app = FastAPI(
     title="Shreyansh Mishra Portfolio API",
-    description="Public portfolio data and contact message API.",
-    version="0.1.0",
+    description="Public portfolio API and protected content-management API.",
+    version="0.2.0",
     docs_url="/docs",
     redoc_url="/redoc",
 )
@@ -20,7 +20,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -48,3 +48,5 @@ app.include_router(health.router, prefix="/api/v1")
 app.include_router(projects.router, prefix="/api/v1")
 app.include_router(skills.router, prefix="/api/v1")
 app.include_router(contact.router, prefix="/api/v1")
+app.include_router(admin_auth.router, prefix="/api/v1")
+app.include_router(admin_content.router, prefix="/api/v1")

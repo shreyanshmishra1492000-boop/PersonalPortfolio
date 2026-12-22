@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#202020">
+    <title>Portfolio Admin — Shreyansh Mishra</title>
+    <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <script type="module" src="js/admin.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#admin-main">Skip to administration</a>
+    <header class="admin-header">
+      <a class="admin-brand" href="index.html" aria-label="Return to portfolio">
+        <span class="brand__mark">S<span>.</span>DEV</span>
+        <span class="admin-brand__label">Administration</span>
+      </a>
+      <div class="admin-session" id="admin-session" hidden>
+        <span class="admin-session__identity" id="admin-identity"></span>
+        <button class="admin-button admin-button--quiet" id="logout-button" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <main class="admin-main" id="admin-main">
+      <section class="auth-panel" id="login-panel" aria-labelledby="login-title">
+        <p class="admin-eyebrow">Private workspace</p>
+        <h1 id="login-title">Sign in to manage your portfolio.</h1>
+        <p class="admin-copy">Use the administrator account provisioned from the server command line.</p>
+        <form class="admin-form auth-form" id="login-form" novalidate>
+          <label class="admin-field">
+            <span>Email</span>
+            <input name="email" type="email" autocomplete="username" required maxlength="254">
+          </label>
+          <label class="admin-field">
+            <span>Password</span>
+            <input name="password" type="password" autocomplete="current-password" required maxlength="128">
+          </label>
+          <button class="admin-button admin-button--primary" type="submit">Sign in</button>
+          <p class="admin-status" id="login-status" role="status" aria-live="polite"></p>
+        </form>
+        <p class="admin-footnote">There is no public registration form. Create the initial account on the backend host.</p>
+      </section>
+
+      <section class="dashboard" id="admin-dashboard" aria-labelledby="dashboard-title" hidden>
+        <div class="dashboard-heading">
+          <div>
+            <p class="admin-eyebrow">Portfolio control room</p>
+            <h1 id="dashboard-title">Content overview</h1>
+            <p class="admin-copy">Manage published content and private contact messages.</p>
+          </div>
+          <button class="admin-button admin-button--quiet" id="refresh-button" type="button">Refresh dashboard</button>
+        </div>
+        <p class="admin-status dashboard-status" id="dashboard-status" role="status" aria-live="polite"></p>
+
+        <section class="admin-section" aria-labelledby="stats-title">
+          <div class="admin-section__heading">
+            <div>
+              <p class="admin-eyebrow">At a glance</p>
+              <h2 id="stats-title">Content statistics</h2>
+            </div>
+          </div>
+          <div class="stats-grid" id="stats-grid" aria-live="polite">
+            <p class="admin-muted">Loading statistics…</p>
+          </div>
+        </section>
+
+        <section class="admin-section" aria-labelledby="projects-title">
+          <div class="admin-section__heading">
+            <div>
+              <p class="admin-eyebrow">Portfolio work</p>
+              <h2 id="projects-title">Projects</h2>
+            </div>
+            <button class="admin-button admin-button--primary" id="new-project-button" type="button">Add project</button>
+          </div>
+          <div class="editor" id="project-editor" hidden>
+            <h3 id="project-form-title">Create project</h3>
+            <form class="admin-form" id="project-form" novalidate>
+              <input name="id" type="hidden">
+              <div class="admin-form__grid">
+                <label class="admin-field">
+                  <span>Project name</span>
+                  <input name="name" required maxlength="120">
+                </label>
+                <label class="admin-field">
+                  <span>URL slug</span>
+                  <input name="slug" required maxlength="120" pattern="[a-z0-9]+(?:-[a-z0-9]+)*">
+                </label>
+                <label class="admin-field">
+                  <span>Status label</span>
+                  <input name="status" required maxlength="80">
+                </label>
+                <label class="admin-field">
+                  <span>Display order</span>
+                  <input name="display_order" type="number" min="0" max="100000" required>
+                </label>
+                <label class="admin-field admin-field--wide">
+                  <span>Description</span>
+                  <textarea name="description" rows="2" required maxlength="2000"></textarea>
+                </label>
+                <label class="admin-field">
+                  <span>Categories (one per line)</span>
+                  <textarea name="categories" rows="3" required></textarea>
+                </label>
+                <label class="admin-field">
+                  <span>Technology tags (one per line)</span>
+                  <textarea name="technology_tags" rows="3" required></textarea>
+                </label>
+                <label class="admin-field">
+                  <span>Key features (one per line)</span>
+                  <textarea name="features" rows="4" required></textarea>
+                </label>
+                <label class="admin-field">
+                  <span>Technical challenges (one per line)</span>
+                  <textarea name="challenges" rows="4" required></textarea>
+                </label>
+                <label class="admin-field admin-field--wide">
+                  <span>Problem statement</span>
+                  <textarea name="problem" rows="3" required maxlength="5000"></textarea>
+                </label>
+                <label class="admin-field admin-field--wide">
+                  <span>Solution</span>
+                  <textarea name="solution" rows="3" required maxlength="5000"></textarea>
+                </label>
+                <label class="admin-field admin-field--wide">
+                  <span>Architecture</span>
+                  <textarea name="architecture" rows="3" required maxlength="5000"></textarea>
+                </label>
+                <label class="admin-field">
+                  <span>Image URL or site-relative path</span>
+                  <input name="image_url" maxlength="500" placeholder="/assets/images/project.svg">
+                </label>
+                <label class="admin-field">
+                  <span>GitHub URL (HTTPS)</span>
+                  <input name="github_url" type="url" maxlength="500">
+                </label>
+                <label class="admin-field">
+                  <span>Live demo URL (HTTPS)</span>
+                  <input name="live_demo_url" type="url" maxlength="500">
+                </label>
+                <label class="admin-check">
+                  <input name="is_published" type="checkbox">
+                  <span>Publish this project</span>
+                </label>
+              </div>
+              <div class="admin-form__actions">
+                <button class="admin-button admin-button--primary" type="submit">Save project</button>
+                <button class="admin-button admin-button--quiet" data-cancel-editor="project" type="button">Cancel</button>
+                <p class="admin-status" id="project-form-status" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+          </div>
+          <div class="admin-list" id="project-list" aria-live="polite">
+            <p class="admin-muted">Loading projects…</p>
+          </div>
+          <nav class="admin-pager" id="project-pager" aria-label="Admin project pages" hidden>
+            <button class="admin-button admin-button--quiet" data-page="previous" type="button">Previous</button>
+            <p class="admin-pager__status" data-page-status></p>
+            <button class="admin-button admin-button--quiet" data-page="next" type="button">Next</button>
+          </nav>
+        </section>
+
+        <section class="admin-section" aria-labelledby="skills-title">
+          <div class="admin-section__heading">
+            <div>
+              <p class="admin-eyebrow">Capabilities</p>
+              <h2 id="skills-title">Skills and categories</h2>
+            </div>
+            <button class="admin-button admin-button--primary" id="new-skill-button" type="button">Add skill</button>
+          </div>
+          <div class="category-list" id="category-list" aria-label="Current categories"></div>
+          <div class="editor" id="skill-editor" hidden>
+            <h3 id="skill-form-title">Create skill</h3>
+            <form class="admin-form" id="skill-form" novalidate>
+              <input name="id" type="hidden">
+              <div class="admin-form__grid">
+                <label class="admin-field">
+                  <span>Skill name</span>
+                  <input name="name" required maxlength="120">
+                </label>
+                <label class="admin-field">
+                  <span>Category (choose or add)</span>
+                  <input name="category" list="skill-category-options" required maxlength="80">
+                  <datalist id="skill-category-options"></datalist>
+                </label>
+                <label class="admin-field admin-field--wide">
+                  <span>Description</span>
+                  <textarea name="description" rows="2" required maxlength="1000"></textarea>
+                </label>
+                <label class="admin-field">
+                  <span>Display order</span>
+                  <input name="display_order" type="number" min="0" max="100000" required>
+                </label>
+                <label class="admin-check">
+                  <input name="is_published" type="checkbox">
+                  <span>Publish this skill</span>
+                </label>
+              </div>
+              <div class="admin-form__actions">
+                <button class="admin-button admin-button--primary" type="submit">Save skill</button>
+                <button class="admin-button admin-button--quiet" data-cancel-editor="skill" type="button">Cancel</button>
+                <p class="admin-status" id="skill-form-status" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+          </div>
+          <div class="admin-list" id="skill-list" aria-live="polite">
+            <p class="admin-muted">Loading skills…</p>
+          </div>
+          <nav class="admin-pager" id="skill-pager" aria-label="Admin skill pages" hidden>
+            <button class="admin-button admin-button--quiet" data-page="previous" type="button">Previous</button>
+            <p class="admin-pager__status" data-page-status></p>
+            <button class="admin-button admin-button--quiet" data-page="next" type="button">Next</button>
+          </nav>
+        </section>
+
+        <section class="admin-section" aria-labelledby="messages-title">
+          <div class="admin-section__heading">
+            <div>
+              <p class="admin-eyebrow">Private inbox</p>
+              <h2 id="messages-title">Contact messages</h2>
+            </div>
+            <label class="admin-filter">
+              <span>Filter</span>
+              <select id="message-filter">
+                <option value="all">All messages</option>
+                <option value="unread">Unread</option>
+                <option value="read">Read</option>
+              </select>
+            </label>
+          </div>
+          <div class="admin-list" id="message-list" aria-live="polite">
+            <p class="admin-muted">Loading messages…</p>
+          </div>
+          <nav class="admin-pager" id="message-pager" aria-label="Admin message pages" hidden>
+            <button class="admin-button admin-button--quiet" data-page="previous" type="button">Previous</button>
+            <p class="admin-pager__status" data-page-status></p>
+            <button class="admin-button admin-button--quiet" data-page="next" type="button">Next</button>
+          </nav>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>
