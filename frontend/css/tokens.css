@@ -1,0 +1,126 @@
+:root {
+  color-scheme: dark;
+
+  --color-background: #202020;
+  --color-background-deep: #111111;
+  --color-surface: #292929;
+  --color-surface-raised: #31302f;
+  --color-accent: #d9633d;
+  --color-accent-strong: #e27754;
+  --color-portrait-highlight: #d86b47;
+  --color-portrait-base: #b54b2b;
+  --color-accent-contrast: #171412;
+  --color-on-portrait: #f5f5f5;
+  --color-portrait-border: rgb(245 245 245 / 38%);
+  --color-text-primary: #f5f5f5;
+  --color-text-secondary: #aaa6a3;
+  --color-text-muted: #888888;
+  --color-border: rgb(245 245 245 / 14%);
+  --color-border-strong: rgb(245 245 245 / 30%);
+  --color-focus: #f6a083;
+  --color-orbit: rgb(245 245 245 / 20%);
+  --color-orbit-soft: rgb(245 245 245 / 8%);
+  --color-overlay: rgb(17 17 17 / 78%);
+  --color-shadow: rgb(0 0 0 / 28%);
+  --color-disc-glow: rgb(217 99 61 / 28%);
+
+  --font-body: "Aptos", "Segoe UI", "Helvetica Neue", sans-serif;
+  --font-display: "Arial Narrow", "Aptos Display", "Segoe UI", sans-serif;
+  --font-mono: "Cascadia Code", "Consolas", monospace;
+
+  --font-size-micro: 0.6875rem;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-size-2xl: 1.75rem;
+  --font-size-body-fluid: clamp(var(--font-size-sm), 1.2vw, var(--font-size-lg));
+  --font-size-hero: clamp(3.25rem, 6.2vw, 6.5rem);
+  --font-size-section: clamp(2.5rem, 5vw, 5rem);
+  --font-size-card-heading: clamp(1.35rem, 2vw, 2rem);
+  --font-size-wordmark: clamp(3rem, 8vw, 9rem);
+  --font-size-micro-mobile: 0.5625rem;
+
+  --line-height-tight: 0.92;
+  --line-height-heading: 1.04;
+  --line-height-body: 1.65;
+
+  --letter-spacing-tight: -0.065em;
+  --letter-spacing-heading: -0.045em;
+  --letter-spacing-body: -0.015em;
+  --letter-spacing-brand: -0.06em;
+  --letter-spacing-micro: 0.1em;
+  --letter-spacing-label: 0.15em;
+  --letter-spacing-wide: 0.2em;
+  --font-weight-label: 600;
+  --font-weight-heading: 700;
+  --font-weight-display: 800;
+
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-section-block: clamp(4.5rem, 9vw, 8rem);
+  --space-page: clamp(1.25rem, 6.1vw, 7.5rem);
+  --space-section: clamp(1rem, 3.4vw, 3.5rem);
+
+  --border-width-hairline: 1px;
+  --border-width-control: 1px;
+  --border-radius-sm: 0.25rem;
+  --border-radius-card: 0.875rem;
+  --border-radius-pill: 999px;
+  --border-radius-portrait: 48% 48% 0.5rem 0.5rem;
+
+  --size-header: 5.75rem;
+  --size-menu-icon: 1.5rem;
+  --size-icon: 1.25rem;
+  --size-focus-outline: 0.1875rem;
+  --size-portrait-width: min(42vw, 34rem);
+  --size-portrait-height: min(57vw, 43rem);
+  --layout-max: 100rem;
+  --layout-project-single: 64rem;
+  --layout-text-max: 38rem;
+  --duration-fast: 160ms;
+  --duration-normal: 280ms;
+  --duration-slow: 900ms;
+  --ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-background: #f3efe9;
+  --color-background-deep: #e8e2d9;
+  --color-surface: #faf8f4;
+  --color-surface-raised: #ffffff;
+  --color-accent: #a94326;
+  --color-accent-strong: #87341d;
+  --color-portrait-highlight: #d86b47;
+  --color-portrait-base: #b54b2b;
+  --color-accent-contrast: #ffffff;
+  --color-on-portrait: #f5f5f5;
+  --color-portrait-border: rgb(17 17 17 / 25%);
+  --color-text-primary: #23201e;
+  --color-text-secondary: #514a45;
+  --color-text-muted: #625a54;
+  --color-border: rgb(35 32 30 / 16%);
+  --color-border-strong: rgb(35 32 30 / 34%);
+  --color-focus: #8d371f;
+  --color-orbit: rgb(35 32 30 / 19%);
+  --color-orbit-soft: rgb(35 32 30 / 8%);
+  --color-overlay: rgb(243 239 233 / 92%);
+  --color-shadow: rgb(57 41 32 / 16%);
+  --color-disc-glow: rgb(169 67 38 / 22%);
+}

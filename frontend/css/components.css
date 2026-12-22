@@ -1,0 +1,42 @@
+[data-theme="light"] .site-header {
+  border-color: var(--color-border);
+}
+
+[data-theme="light"] .portrait-disc {
+  background:
+    radial-gradient(circle at 34% 30%, var(--color-portrait-highlight), transparent 68%),
+    var(--color-portrait-base);
+}
+
+[data-theme="light"] .portrait-frame__index {
+  border-color: var(--color-portrait-border);
+}
+
+.site-nav__link:active,
+.button:active,
+.theme-toggle:active {
+  transform: scale(0.98);
+}
+
+.menu-toggle__line {
+  display: block;
+  width: var(--size-menu-icon);
+  height: var(--border-width-hairline);
+  background: currentColor;
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    width var(--duration-fast) var(--ease-standard);
+}
+
+.menu-toggle[aria-expanded="true"] .menu-toggle__line:first-child {
+  transform: translateY(var(--space-1)) rotate(45deg);
+}
+
+.menu-toggle[aria-expanded="true"] .menu-toggle__line:last-child {
+  transform: translateY(calc(var(--space-1) * -1)) rotate(-45deg);
+}
+
+.site-nav.is-open {
+  visibility: visible;
+  opacity: 1;
+}
