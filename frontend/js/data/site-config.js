@@ -1,5 +1,5 @@
 export const siteConfig = {
-  apiBaseUrl: "http://127.0.0.1:8000",
+  apiBaseUrl: "https://personalportfolio-w645.onrender.com",
 
   resumeUrl: "./assets/documents/Shreyansh_Mishra_FullStackDev.pdf",
 
