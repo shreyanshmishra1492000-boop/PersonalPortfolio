@@ -37,10 +37,16 @@ class Settings(BaseSettings):
     admin_login_window_minutes: int = Field(default=15, ge=1, le=60)
     admin_login_lockout_minutes: int = Field(default=15, ge=1, le=240)
 
-    # AI assistant configuration
+    # AI assistant provider configuration
+    assistant_provider: Literal["openai", "groq"] = "groq"
+
     openai_api_key: SecretStr | None = None
+    groq_api_key: SecretStr | None = None
+
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+
     assistant_model: str = Field(
-        default="gpt-4o-mini",
+        default="llama-3.3-70b-versatile",
         min_length=1,
         max_length=120,
     )
@@ -48,21 +54,27 @@ class Settings(BaseSettings):
     assistant_max_input_chars: int = Field(
         default=2000, ge=100, le=5000
     )
+
     assistant_max_context_chars: int = Field(
         default=24_000, ge=1000, le=100_000
     )
+
     assistant_max_output_tokens: int = Field(
         default=350, ge=50, le=2000
     )
+
     assistant_request_timeout_seconds: int = Field(
         default=20, ge=1, le=120
     )
+
     assistant_rate_limit_requests: int = Field(
         default=5, ge=1, le=100
     )
+
     assistant_rate_limit_window_minutes: int = Field(
         default=10, ge=1, le=60
     )
+
     assistant_daily_request_budget: int = Field(
         default=100, ge=1, le=100_000
     )
@@ -71,10 +83,12 @@ class Settings(BaseSettings):
     contact_rate_limit_requests: int = Field(
         default=5, ge=1, le=100
     )
+
     contact_rate_limit_window_minutes: int = Field(
         default=15, ge=1, le=240
     )
 
+    # Admin JWT validation
     @field_validator("admin_jwt_secret", mode="before")
     @classmethod
     def empty_jwt_secret_is_unset(cls, value: object) -> object:
@@ -93,11 +107,20 @@ class Settings(BaseSettings):
 
         return value
 
-    @field_validator("openai_api_key", mode="before")
+    # OpenAI and Groq API key validation
+    @field_validator(
+        "openai_api_key",
+        "groq_api_key",
+        mode="before",
+    )
     @classmethod
-    def empty_openai_key_is_unset(cls, value: object) -> object:
-        return None if value == "" else value
+    def empty_api_key_is_unset(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip() or None
 
+        return value
+
+    # Production runtime validation
     @model_validator(mode="after")
     def validate_runtime_settings(self) -> "Settings":
 
@@ -126,6 +149,7 @@ class Settings(BaseSettings):
         database = urlsplit(self.database_url)
 
         if database.scheme == "sqlite":
+
             if (
                 not database.path
                 or database.path in {"/", "/:memory:"}
@@ -136,6 +160,7 @@ class Settings(BaseSettings):
                 )
 
         elif database.scheme in {"postgresql", "postgresql+psycopg"}:
+
             if (
                 not database.hostname
                 or database.hostname.casefold()
@@ -177,6 +202,25 @@ class Settings(BaseSettings):
 
         return self
 
+    # Select API key based on configured provider
+    @property
+    def assistant_api_key(self) -> SecretStr | None:
+
+        if self.assistant_provider == "groq":
+            return self.groq_api_key
+
+        return self.openai_api_key
+
+    # Select API base URL based on configured provider
+    @property
+    def assistant_base_url(self) -> str:
+
+        if self.assistant_provider == "groq":
+            return self.groq_base_url
+
+        return "https://api.openai.com/v1"
+
+    # Allowed frontend origins
     @property
     def allowed_origins(self) -> list[str]:
         return [
