@@ -23,6 +23,15 @@ class Settings(BaseSettings):
     admin_login_max_attempts: int = Field(default=5, ge=3, le=20)
     admin_login_window_minutes: int = Field(default=15, ge=1, le=60)
     admin_login_lockout_minutes: int = Field(default=15, ge=1, le=240)
+    openai_api_key: SecretStr | None = None
+    assistant_model: str = Field(default="gpt-4o-mini", min_length=1, max_length=120)
+    assistant_max_input_chars: int = Field(default=2000, ge=100, le=5000)
+    assistant_max_context_chars: int = Field(default=24_000, ge=1000, le=100_000)
+    assistant_max_output_tokens: int = Field(default=350, ge=50, le=2000)
+    assistant_request_timeout_seconds: int = Field(default=20, ge=1, le=120)
+    assistant_rate_limit_requests: int = Field(default=5, ge=1, le=100)
+    assistant_rate_limit_window_minutes: int = Field(default=10, ge=1, le=60)
+    assistant_daily_request_budget: int = Field(default=100, ge=1, le=100_000)
 
     @field_validator("admin_jwt_secret", mode="before")
     @classmethod
@@ -35,6 +44,11 @@ class Settings(BaseSettings):
         if value is not None and len(value.get_secret_value()) < 32:
             raise ValueError("ADMIN_JWT_SECRET must contain at least 32 characters.")
         return value
+
+    @field_validator("openai_api_key", mode="before")
+    @classmethod
+    def empty_openai_key_is_unset(cls, value: object) -> object:
+        return None if value == "" else value
 
     @model_validator(mode="after")
     def validate_cookie_settings(self) -> "Settings":

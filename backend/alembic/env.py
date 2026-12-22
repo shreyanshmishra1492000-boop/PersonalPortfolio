@@ -5,7 +5,16 @@ from sqlalchemy import engine_from_config, pool
 
 from app.config import get_settings
 from app.database import Base
-from app.models import admin_login_attempt, admin_session, admin_user, contact_message, project, skill
+from app.models import (
+    admin_login_attempt,
+    admin_session,
+    admin_user,
+    assistant_daily_usage,
+    assistant_rate_limit,
+    contact_message,
+    project,
+    skill,
+)
 
 config = context.config
 if config.config_file_name is not None:

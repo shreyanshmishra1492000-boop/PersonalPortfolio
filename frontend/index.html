@@ -27,6 +27,7 @@
     <link rel="stylesheet" href="css/components.css">
     <link rel="stylesheet" href="css/sections.css">
     <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/assistant.css">
     <script type="module" src="js/main.js"></script>
   </head>
   <body>
@@ -379,5 +380,95 @@
       </div>
     </dialog>
 
+    <aside class="assistant-widget" aria-label="Portfolio assistant">
+      <section
+        class="assistant-panel"
+        id="assistant-panel"
+        role="dialog"
+        aria-labelledby="assistant-title"
+        aria-modal="false"
+        hidden
+      >
+        <header class="assistant-panel__header">
+          <div>
+            <p class="assistant-panel__eyebrow">Recruiter &amp; visitor guide</p>
+            <h2 id="assistant-title">Ask about my work</h2>
+          </div>
+          <div class="assistant-panel__controls">
+            <button class="assistant-icon-button" id="assistant-clear" type="button" aria-label="Clear conversation" title="Clear conversation">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 4v5m4-5v5"></path>
+              </svg>
+            </button>
+            <button class="assistant-icon-button" id="assistant-close" type="button" aria-label="Close assistant">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18"></path>
+              </svg>
+            </button>
+          </div>
+        </header>
+        <p class="assistant-panel__privacy">
+          Answers are grounded in published portfolio content. Conversations are not saved.
+        </p>
+        <div
+          class="assistant-log"
+          id="assistant-log"
+          role="log"
+          aria-label="Assistant conversation"
+          aria-live="polite"
+          aria-relevant="additions text"
+        >
+          <article class="assistant-message assistant-message--assistant">
+            <p class="assistant-message__content">
+              Hi! Ask me about Shreyansh&rsquo;s skills, education, projects, or technical decisions.
+            </p>
+          </article>
+        </div>
+        <div class="assistant-panel__composer">
+          <div class="assistant-suggestions" id="assistant-suggestions" aria-label="Suggested recruiter questions">
+            <p class="assistant-suggestions__label">Suggested questions</p>
+            <button class="assistant-suggestion" type="button">What does CampusBite do?</button>
+            <button class="assistant-suggestion" type="button">How does SeatDesk handle seat availability?</button>
+            <button class="assistant-suggestion" type="button">What is EvalLedger designed to evaluate?</button>
+            <button class="assistant-suggestion" type="button">What is Shreyansh&rsquo;s education and focus?</button>
+          </div>
+          <form class="assistant-form" id="assistant-form" novalidate>
+            <label class="visually-hidden" for="assistant-input">Ask the portfolio assistant</label>
+            <textarea
+              id="assistant-input"
+              name="message"
+              rows="2"
+              maxlength="2000"
+              placeholder="Ask a question…"
+              required
+              aria-describedby="assistant-input-help"
+            ></textarea>
+            <div class="assistant-form__footer">
+              <p class="assistant-form__help" id="assistant-input-help">Up to 2,000 characters · Enter to send</p>
+              <button class="assistant-send" id="assistant-send" type="submit" aria-label="Send question">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 12 20 4l-5 16-3-7-8-1Zm8 1 4-4"></path>
+                </svg>
+              </button>
+            </div>
+          </form>
+          <p class="assistant-status" id="assistant-status" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+      <button
+        class="assistant-launcher"
+        id="assistant-launcher"
+        type="button"
+        aria-expanded="false"
+        aria-controls="assistant-panel"
+        aria-label="Open portfolio assistant"
+      >
+        <svg class="assistant-launcher__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5 8 8 0 0 1-3.1-.6L4 20l1.5-4A7.5 7.5 0 1 1 20 11.5Z"></path>
+          <path d="M8.5 11.5h.01m3.49 0h.01m3.49 0h.01"></path>
+        </svg>
+        <span>Ask AI</span>
+      </button>
+    </aside>
   </body>
 </html>
