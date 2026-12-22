@@ -51,3 +51,32 @@ At the end of every requested development phase, report:
 6. A manual testing checklist.
 7. Known limitations or pending issues.
 8. A suggested Git commit message.
+
+## Mandatory Phase Completion and Git Workflow
+After completing every development phase:
+
+1. Review all newly created and modified files.
+2. Execute relevant tests and report actual results.
+3. Fix identified bugs and regressions.
+4. Provide a manual testing checklist.
+5. Wait for my explicit approval before committing and pushing.
+6. Verify that Git is operating inside the PersonalPortfolio repository, not C:/.
+7. Verify that .gitignore excludes secrets, environment files, virtual environments and unnecessary generated files.
+8. Verify the current branch is main.
+9. Verify the remote origin is:
+   https://github.com/shreyanshmishra1492000-boop/PersonalPortfolio.git
+10. Stage reviewed changes and create a meaningful phase-specific commit.
+11. Push the changes to GitHub using git push origin main.
+12. Verify the push result and report the commit ID, branch and repository status.
+
+Never force push, bypass ownership protections, expose credentials or overwrite remote changes.
+
+Execute Git commands separately.
+
+If a test fails or a push encounters an error, stop, investigate and resolve the issue safely.
+
+Never create empty commits simply to mark phase completion.
+
+Do not automatically proceed to the next development phase.
+
+Follow this workflow for every remaining phase without requiring me to repeat these instructions.
