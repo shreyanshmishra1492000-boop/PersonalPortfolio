@@ -1,7 +1,16 @@
-import { createEmptyState, createLoadingState } from "./components/collection-states.js";
-import { projects } from "./data/projects.js";
+import {
+  createCollectionSkeleton,
+  createEmptyState,
+  createErrorState,
+  createLoadingState,
+} from "./components/collection-states.js";
+import {
+  ApiError,
+  getProject,
+  getProjects,
+  getSkills,
+} from "./api.js";
 import { siteConfig } from "./data/site-config.js";
-import { skillCategories, skills } from "./data/skills.js";
 
 const SKILLS_PER_PAGE = 6;
 const PROJECTS_PER_PAGE = 2;
@@ -19,19 +28,17 @@ function createElement(tagName, className, text) {
 
 function createSkillCard(skill) {
   const card = createElement("article", "skill-card");
-  const category = createElement("p", "skill-card__category", skill.category);
-  const title = createElement("h3", "skill-card__title", skill.name);
-  const description = createElement("p", "skill-card__description", skill.description);
-
-  card.append(category, title, description);
+  card.append(
+    createElement("p", "skill-card__category", skill.category),
+    createElement("h3", "skill-card__title", skill.name),
+    createElement("p", "skill-card__description", skill.description),
+  );
   return card;
 }
 
 function createTagList(tags, className = "tag-list") {
   const list = createElement("ul", className);
-  tags.forEach((tag) => {
-    list.append(createElement("li", "tag", tag));
-  });
+  tags.forEach((tag) => list.append(createElement("li", "tag", tag)));
   return list;
 }
 
@@ -78,8 +85,8 @@ function createExternalLink(label, url, className) {
 
 function createProjectLinks(project) {
   const links = createElement("div", "project-card__links");
-  const github = createExternalLink("GitHub", project.githubUrl, "project-card__external-link");
-  const demo = createExternalLink("Live demo", project.liveDemoUrl, "project-card__external-link");
+  const github = createExternalLink("GitHub", project.github_url, "project-card__external-link");
+  const demo = createExternalLink("Live demo", project.live_demo_url, "project-card__external-link");
 
   if (github) {
     links.append(github);
@@ -87,54 +94,49 @@ function createProjectLinks(project) {
   if (demo) {
     links.append(demo);
   }
-
   return links.childElementCount > 0 ? links : null;
 }
 
 function createProjectCard(project) {
   const card = createElement("article", "project-card");
-  card.dataset.projectId = project.id;
+  card.dataset.projectSlug = project.slug;
 
   const visual = createElement("div", "project-card__visual");
   const image = createElement("img", "project-card__image");
-  image.src = project.image;
-  image.alt = project.imageAlt;
+  image.src = project.image_url || `assets/images/projects/${project.slug}-placeholder.svg`;
+  image.alt = `${project.name} project preview`;
   image.width = 960;
   image.height = 600;
   image.loading = "lazy";
-
-  const status = createElement("span", "project-card__status", project.status);
-  visual.append(image, status);
+  visual.append(image, createElement("span", "project-card__status", project.status));
 
   const content = createElement("div", "project-card__content");
-  const categoryLine = createElement(
-    "p",
-    "project-card__category",
-    project.categories.join(" / "),
+  content.append(
+    createElement("p", "project-card__category", project.categories.join(" / ")),
+    createElement("h3", "project-card__title", project.name),
+    createElement("p", "project-card__description", project.description),
+    createTagList(project.technology_tags),
   );
-  const heading = createElement("h3", "project-card__title", project.name);
-  const description = createElement("p", "project-card__description", project.description);
-  const tags = createTagList(project.technologyTags);
-  const featureList = createElement("ul", "project-card__features");
 
-  project.features.forEach((feature) => {
-    featureList.append(createElement("li", "", feature));
-  });
+  const featureList = createElement("ul", "project-card__features");
+  project.features.forEach((feature) => featureList.append(createElement("li", "", feature)));
+  content.append(featureList);
 
   const actions = createElement("div", "project-card__actions");
   const caseStudyButton = createElement("button", "button button--outline", "View case study");
   caseStudyButton.type = "button";
-  caseStudyButton.dataset.caseStudy = project.id;
+  caseStudyButton.dataset.caseStudy = project.slug;
+  caseStudyButton.dataset.caseStudyTitle = project.name;
   caseStudyButton.setAttribute("aria-haspopup", "dialog");
   caseStudyButton.setAttribute("aria-label", `View ${project.name} case study`);
-
   actions.append(caseStudyButton);
+
   const externalLinks = createProjectLinks(project);
   if (externalLinks) {
     actions.append(externalLinks);
   }
 
-  content.append(categoryLine, heading, description, tags, featureList, actions);
+  content.append(actions);
   card.append(visual, content);
   return card;
 }
@@ -146,8 +148,7 @@ function createCaseStudySection(title, body, listItems) {
   if (body) {
     section.append(createElement("p", "case-study__section-copy", body));
   }
-
-  if (listItems) {
+  if (listItems?.length) {
     const list = createElement("ul", "case-study__list");
     listItems.forEach((item) => list.append(createElement("li", "", item)));
     section.append(list);
@@ -157,19 +158,25 @@ function createCaseStudySection(title, body, listItems) {
 }
 
 function populateCaseStudy(project, dialog) {
-  const title = dialog.querySelector("#case-study-title");
-  const description = dialog.querySelector("#case-study-description");
-  const sections = dialog.querySelector("#case-study-sections");
-
-  title.textContent = project.name;
-  description.textContent = project.description;
-  sections.replaceChildren(
-    createCaseStudySection("Problem", project.caseStudy.problem),
-    createCaseStudySection("Solution", project.caseStudy.solution),
-    createCaseStudySection("Architecture", project.caseStudy.architecture),
+  dialog.querySelector("#case-study-title").textContent = project.name;
+  dialog.querySelector("#case-study-description").textContent = project.description;
+  dialog.querySelector("#case-study-status").hidden = true;
+  dialog.querySelector("#case-study-sections").replaceChildren(
+    createCaseStudySection("Problem", project.problem),
+    createCaseStudySection("Solution", project.solution),
+    createCaseStudySection("Architecture", project.architecture),
     createCaseStudySection("Key features", "", project.features),
-    createCaseStudySection("Technical challenges", "", project.caseStudy.challenges),
+    createCaseStudySection("Technical challenges", "", project.challenges),
   );
+}
+
+function isPaginatedResponse(response) {
+  return response
+    && Array.isArray(response.items)
+    && Number.isInteger(response.page)
+    && Number.isInteger(response.page_size)
+    && Number.isInteger(response.total)
+    && Number.isInteger(response.total_pages);
 }
 
 function updatePagination({
@@ -189,8 +196,25 @@ function updatePagination({
     ? `No ${label} to show`
     : `${firstItem}–${lastItem} of ${itemCount} · Page ${page} of ${pageCount}`;
   pagination.hidden = pageCount <= 1;
-  previous.disabled = page <= 1;
-  next.disabled = page >= pageCount;
+  previous.disabled = page <= 1 || itemCount === 0;
+  next.disabled = page >= pageCount || itemCount === 0;
+  previous.removeAttribute("aria-disabled");
+  next.removeAttribute("aria-disabled");
+}
+
+function updateFilterButtons(filters, selectedCategory) {
+  filters.querySelectorAll("[data-filter]").forEach((button) => {
+    const selected = button.dataset.filter === selectedCategory;
+    button.classList.toggle("is-selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+}
+
+function apiFailureMessage(error, label) {
+  if (error instanceof ApiError && error.status) {
+    return `The ${label} could not be loaded (HTTP ${error.status}). Check your connection and retry.`;
+  }
+  return `The ${label} could not be loaded. Check your connection and retry.`;
 }
 
 function renderProfileLinks() {
@@ -232,7 +256,6 @@ function renderResumeLink() {
   resumeLink.rel = "noopener noreferrer";
   resumeLink.hidden = false;
   resumeStatus.textContent = "Open the current resume in a new tab.";
-
   heroLink.href = resumeUrl;
   heroLink.target = "_blank";
   heroLink.rel = "noopener noreferrer";
@@ -247,6 +270,41 @@ function initializeCaseStudyDialog() {
   }
 
   let lastTrigger = null;
+  let selectedSlug = null;
+  let detailController = null;
+
+  const loadProjectDetails = async (slug) => {
+    detailController?.abort();
+    detailController = new AbortController();
+    const { signal } = detailController;
+    const sections = dialog.querySelector("#case-study-sections");
+    const status = dialog.querySelector("#case-study-status");
+
+    status.hidden = false;
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    status.textContent = "Loading project details…";
+    sections.replaceChildren(createLoadingState("project details"));
+
+    try {
+      const project = await getProject(slug, { signal });
+      if (!signal.aborted) {
+        populateCaseStudy(project, dialog);
+      }
+    } catch (error) {
+      if (signal.aborted || error.name === "AbortError") {
+        return;
+      }
+
+      status.hidden = true;
+      sections.replaceChildren(createErrorState(
+        "Project details unavailable",
+        apiFailureMessage(error, "project details"),
+        "Retry",
+        () => loadProjectDetails(slug),
+      ));
+    }
+  };
 
   grid.addEventListener("click", (event) => {
     const button = event.target.closest("[data-case-study]");
@@ -254,14 +312,12 @@ function initializeCaseStudyDialog() {
       return;
     }
 
-    const project = projects.find((item) => item.id === button.dataset.caseStudy);
-    if (!project) {
-      return;
-    }
-
-    populateCaseStudy(project, dialog);
+    selectedSlug = button.dataset.caseStudy;
     lastTrigger = button;
+    dialog.querySelector("#case-study-title").textContent = button.dataset.caseStudyTitle;
+    dialog.querySelector("#case-study-description").textContent = "";
     dialog.showModal();
+    loadProjectDetails(selectedSlug);
   });
 
   dialog.querySelector("[data-dialog-close]").addEventListener("click", () => dialog.close());
@@ -270,11 +326,17 @@ function initializeCaseStudyDialog() {
     dialog.close();
   });
   dialog.addEventListener("close", () => {
+    detailController?.abort();
+    detailController = null;
     lastTrigger?.focus();
     lastTrigger = null;
+    selectedSlug = null;
   });
   dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) {
+    const retry = event.target.closest("[data-retry]");
+    if (retry && selectedSlug) {
+      loadProjectDetails(selectedSlug);
+    } else if (event.target === dialog) {
       dialog.close();
     }
   });
@@ -298,76 +360,109 @@ function initializeSkills() {
   const count = document.querySelector("#skills-count");
   const previous = pagination.querySelector('[data-page="previous"]');
   const next = pagination.querySelector('[data-page="next"]');
-  let selectedCategory = "all";
-  let currentPage = 1;
+  const state = { category: "all", page: 1, controller: null, requestId: 0, loading: false };
 
-  const render = () => {
-    const filteredSkills = selectedCategory === "all"
-      ? skills
-      : skills.filter((skill) => skill.category === selectedCategory);
-    const pageCount = Math.max(1, Math.ceil(filteredSkills.length / SKILLS_PER_PAGE));
-    currentPage = Math.min(currentPage, pageCount);
-
-    if (filteredSkills.length === 0) {
-      grid.replaceChildren(createEmptyState(
-        "No skills in this category yet",
-        "Choose another category to browse the current skills collection.",
-      ));
-    } else {
-      const start = (currentPage - 1) * SKILLS_PER_PAGE;
-      const pageSkills = filteredSkills.slice(start, start + SKILLS_PER_PAGE);
-      grid.replaceChildren(...pageSkills.map(createSkillCard));
-    }
-
-    count.textContent = `${filteredSkills.length} ${filteredSkills.length === 1 ? "skill" : "skills"}`;
-    updatePagination({
-      pagination,
-      status,
-      previous,
-      next,
-      page: currentPage,
-      pageCount,
-      itemCount: filteredSkills.length,
-      pageSize: SKILLS_PER_PAGE,
-      label: "skills",
+  const render = async () => {
+    state.controller?.abort();
+    state.controller = new AbortController();
+    const { signal } = state.controller;
+    const requestId = ++state.requestId;
+    state.loading = true;
+    [previous, next].forEach((button) => {
+      if (!button.disabled) {
+        button.setAttribute("aria-disabled", "true");
+      }
     });
+    status.textContent = "Loading skills…";
+    count.textContent = "";
+    grid.replaceChildren(createCollectionSkeleton("skills", SKILLS_PER_PAGE));
+
+    try {
+      const response = await getSkills({
+        page: state.page,
+        pageSize: SKILLS_PER_PAGE,
+        category: state.category,
+        signal,
+      });
+      if (requestId !== state.requestId || signal.aborted) {
+        return;
+      }
+      if (!isPaginatedResponse(response)) {
+        throw new ApiError("The skills API returned an invalid response.");
+      }
+
+      const lastPage = Math.max(response.total_pages, 1);
+      if (state.page > lastPage) {
+        state.page = lastPage;
+        render();
+        return;
+      }
+
+      if (response.total === 0) {
+        grid.replaceChildren(createEmptyState(
+          "No skills found",
+          "There are no published skills in this category yet.",
+        ));
+      } else {
+        grid.replaceChildren(...response.items.map(createSkillCard));
+      }
+      state.loading = false;
+      count.textContent = `${response.total} ${response.total === 1 ? "skill" : "skills"}`;
+      updatePagination({
+        pagination,
+        status,
+        previous,
+        next,
+        page: response.page,
+        pageCount: response.total_pages,
+        itemCount: response.total,
+        pageSize: response.page_size,
+        label: "skills",
+      });
+    } catch (error) {
+      if (signal.aborted || error.name === "AbortError" || requestId !== state.requestId) {
+        return;
+      }
+      grid.replaceChildren(createErrorState(
+        "Skills unavailable",
+        apiFailureMessage(error, "skills"),
+        "Retry loading skills",
+        render,
+      ));
+      state.loading = false;
+      previous.removeAttribute("aria-disabled");
+      next.removeAttribute("aria-disabled");
+      status.textContent = "Skills could not be loaded.";
+      count.textContent = "";
+    }
   };
 
   filters.addEventListener("click", (event) => {
     const button = event.target.closest("[data-filter]");
-    if (!button) {
+    if (!button || !filters.contains(button)) {
       return;
     }
 
-    const category = button.dataset.filter;
-    const categoryExists = category === "all" || skillCategories.includes(category);
-    if (!categoryExists) {
-      return;
-    }
-
-    selectedCategory = category;
-    currentPage = 1;
-    filters.querySelectorAll("[data-filter]").forEach((filterButton) => {
-      const isSelected = filterButton === button;
-      filterButton.classList.toggle("is-selected", isSelected);
-      filterButton.setAttribute("aria-pressed", String(isSelected));
-    });
+    state.category = button.dataset.filter;
+    state.page = 1;
+    updateFilterButtons(filters, state.category);
     render();
   });
 
   previous.addEventListener("click", () => {
-    if (currentPage > 1) {
-      currentPage -= 1;
+    if (!state.loading && state.page > 1) {
+      state.page -= 1;
       render();
     }
   });
   next.addEventListener("click", () => {
-    currentPage += 1;
-    render();
+    if (!state.loading) {
+      state.page += 1;
+      render();
+    }
   });
 
-  grid.replaceChildren(createLoadingState("skills"));
-  requestAnimationFrame(render);
+  render();
 }
 
 function initializeProjects() {
@@ -382,71 +477,111 @@ function initializeProjects() {
   const count = document.querySelector("#projects-count");
   const previous = pagination.querySelector('[data-page="previous"]');
   const next = pagination.querySelector('[data-page="next"]');
-  let selectedCategory = "all";
-  let currentPage = 1;
+  const state = { category: "all", page: 1, controller: null, requestId: 0, loading: false };
 
-  const render = () => {
-    const filteredProjects = selectedCategory === "all"
-      ? projects
-      : projects.filter((project) => project.categories.includes(selectedCategory));
-    const pageCount = Math.max(1, Math.ceil(filteredProjects.length / PROJECTS_PER_PAGE));
-    currentPage = Math.min(currentPage, pageCount);
-    const start = (currentPage - 1) * PROJECTS_PER_PAGE;
-    const pageProjects = filteredProjects.slice(start, start + PROJECTS_PER_PAGE);
-    grid.classList.toggle("project-grid--single", pageProjects.length === 1);
-
-    if (filteredProjects.length === 0) {
-      grid.replaceChildren(createEmptyState(
-        "No projects in this category yet",
-        "Try another filter to see the available project case studies.",
-      ));
-    } else {
-      grid.replaceChildren(...pageProjects.map(createProjectCard));
-    }
-
-    count.textContent = `${filteredProjects.length} ${filteredProjects.length === 1 ? "project" : "projects"}`;
-    updatePagination({
-      pagination,
-      status,
-      previous,
-      next,
-      page: currentPage,
-      pageCount,
-      itemCount: filteredProjects.length,
-      pageSize: PROJECTS_PER_PAGE,
-      label: "projects",
+  const render = async () => {
+    state.controller?.abort();
+    state.controller = new AbortController();
+    const { signal } = state.controller;
+    const requestId = ++state.requestId;
+    state.loading = true;
+    [previous, next].forEach((button) => {
+      if (!button.disabled) {
+        button.setAttribute("aria-disabled", "true");
+      }
     });
+    status.textContent = "Loading projects…";
+    count.textContent = "";
+    grid.replaceChildren(createCollectionSkeleton("projects", PROJECTS_PER_PAGE));
+
+    try {
+      const response = await getProjects({
+        page: state.page,
+        pageSize: PROJECTS_PER_PAGE,
+        category: state.category,
+        signal,
+      });
+      if (requestId !== state.requestId || signal.aborted) {
+        return;
+      }
+      if (!isPaginatedResponse(response)) {
+        throw new ApiError("The projects API returned an invalid response.");
+      }
+
+      const lastPage = Math.max(response.total_pages, 1);
+      if (state.page > lastPage) {
+        state.page = lastPage;
+        render();
+        return;
+      }
+
+      grid.classList.toggle("project-grid--single", response.items.length === 1);
+      if (response.total === 0) {
+        grid.replaceChildren(createEmptyState(
+          "No projects found",
+          "There are no published projects in this category yet.",
+        ));
+      } else {
+        grid.replaceChildren(...response.items.map(createProjectCard));
+      }
+      state.loading = false;
+      count.textContent = `${response.total} ${response.total === 1 ? "project" : "projects"}`;
+      updatePagination({
+        pagination,
+        status,
+        previous,
+        next,
+        page: response.page,
+        pageCount: response.total_pages,
+        itemCount: response.total,
+        pageSize: response.page_size,
+        label: "projects",
+      });
+    } catch (error) {
+      if (signal.aborted || error.name === "AbortError" || requestId !== state.requestId) {
+        return;
+      }
+      grid.classList.remove("project-grid--single");
+      grid.replaceChildren(createErrorState(
+        "Projects unavailable",
+        apiFailureMessage(error, "projects"),
+        "Retry loading projects",
+        render,
+      ));
+      state.loading = false;
+      previous.removeAttribute("aria-disabled");
+      next.removeAttribute("aria-disabled");
+      status.textContent = "Projects could not be loaded.";
+      count.textContent = "";
+    }
   };
 
   filters.addEventListener("click", (event) => {
     const button = event.target.closest("[data-filter]");
-    if (!button) {
+    if (!button || !filters.contains(button)) {
       return;
     }
 
-    selectedCategory = button.dataset.filter;
-    currentPage = 1;
-    filters.querySelectorAll("[data-filter]").forEach((filterButton) => {
-      const isSelected = filterButton === button;
-      filterButton.classList.toggle("is-selected", isSelected);
-      filterButton.setAttribute("aria-pressed", String(isSelected));
-    });
+    state.category = button.dataset.filter;
+    state.page = 1;
+    updateFilterButtons(filters, state.category);
     render();
   });
 
   previous.addEventListener("click", () => {
-    if (currentPage > 1) {
-      currentPage -= 1;
+    if (!state.loading && state.page > 1) {
+      state.page -= 1;
       render();
     }
   });
   next.addEventListener("click", () => {
-    currentPage += 1;
-    render();
+    if (!state.loading) {
+      state.page += 1;
+      render();
+    }
   });
 
-  grid.replaceChildren(createLoadingState("projects"));
-  requestAnimationFrame(render);
+  render();
 }
 
 export function initializePortfolio() {

@@ -34,3 +34,37 @@ export function createEmptyState(title, message) {
   state.setAttribute("role", "status");
   return state;
 }
+
+export function createErrorState(title, message, retryLabel, onRetry) {
+  const state = createState(title, message, "error");
+  state.setAttribute("role", "alert");
+
+  const retry = document.createElement("button");
+  retry.className = "button button--outline collection-state__retry";
+  retry.type = "button";
+  retry.textContent = retryLabel;
+  retry.addEventListener("click", onRetry);
+  state.append(retry);
+  return state;
+}
+
+export function createCollectionSkeleton(label, count) {
+  const state = document.createElement("div");
+  state.className = `collection-skeleton collection-skeleton--${label}`;
+  state.setAttribute("role", "status");
+  state.setAttribute("aria-live", "polite");
+  state.setAttribute("aria-busy", "true");
+  state.setAttribute("aria-label", `Loading ${label}`);
+
+  for (let index = 0; index < count; index += 1) {
+    const card = document.createElement("div");
+    card.className = `collection-skeleton__card collection-skeleton__card--${label}`;
+    card.setAttribute("aria-hidden", "true");
+    card.innerHTML = label === "projects"
+      ? '<span class="collection-skeleton__image"></span><span class="collection-skeleton__line"></span><span class="collection-skeleton__line collection-skeleton__line--short"></span><span class="collection-skeleton__line"></span>'
+      : '<span class="collection-skeleton__line collection-skeleton__line--short"></span><span class="collection-skeleton__line"></span><span class="collection-skeleton__line"></span>';
+    state.append(card);
+  }
+
+  return state;
+}

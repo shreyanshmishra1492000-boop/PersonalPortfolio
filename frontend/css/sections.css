@@ -507,7 +507,8 @@
   color: var(--color-accent);
 }
 
-.pagination__button:disabled {
+.pagination__button:disabled,
+.pagination__button[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.48;
 }
@@ -557,6 +558,97 @@
   margin: var(--space-3) var(--space-0) var(--space-0);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
+}
+
+.collection-state__retry {
+  margin-top: var(--space-5);
+}
+
+.collection-skeleton {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-4);
+}
+
+.collection-skeleton--skills {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.collection-skeleton--projects {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-6);
+}
+
+.collection-skeleton__card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  overflow: hidden;
+  border: var(--border-width-hairline) solid var(--color-border);
+  border-radius: var(--border-radius-card);
+  background: var(--color-surface);
+}
+
+.collection-skeleton__card--skills {
+  min-height: 12.5rem;
+  justify-content: flex-end;
+}
+
+.collection-skeleton__card--projects {
+  padding: var(--space-0) var(--space-0) var(--space-8);
+}
+
+.collection-skeleton__image,
+.collection-skeleton__line {
+  display: block;
+  border-radius: var(--border-radius-sm);
+  background: linear-gradient(
+    100deg,
+    var(--color-surface-raised) 25%,
+    var(--color-border) 45%,
+    var(--color-surface-raised) 65%
+  );
+  background-size: 220% 100%;
+  animation: skeleton-shimmer 1.4s linear infinite;
+}
+
+.collection-skeleton__image {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: var(--space-4);
+  border-radius: 0;
+}
+
+.collection-skeleton__line {
+  width: 88%;
+  height: var(--space-3);
+}
+
+.collection-skeleton__line--short {
+  width: 48%;
+}
+
+.case-study__status {
+  margin: var(--space-5) var(--space-0) var(--space-0);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.case-study__status[hidden] {
+  display: none;
+}
+
+.form-status[role="alert"] {
+  color: var(--color-accent-strong);
+}
+
+.contact-form__actions .button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+  transform: none;
 }
 
 .contact-section {
@@ -941,5 +1033,11 @@
 @keyframes state-spin {
   to {
     transform: rotate(1turn);
+  }
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    background-position-x: -220%;
   }
 }

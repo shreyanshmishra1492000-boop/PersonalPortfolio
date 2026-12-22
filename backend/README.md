@@ -29,6 +29,19 @@ uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 Swagger documentation is available at `http://127.0.0.1:8000/docs`.
 The ReDoc interface is at `http://127.0.0.1:8000/redoc`.
 
+## Frontend
+
+Set `apiBaseUrl` in `frontend/js/data/site-config.js` to the backend origin
+(for example, `http://127.0.0.1:8000`). Do not include `/api/v1` or credentials.
+Add the frontend origin to `CORS_ORIGINS` in `backend/.env`, then serve the
+frontend from the repository root:
+
+```powershell
+python -m http.server 4173 --directory frontend
+```
+
+The frontend is available at `http://localhost:4173`.
+
 ## API examples
 
 ```text

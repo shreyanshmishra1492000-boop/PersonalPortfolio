@@ -299,8 +299,8 @@
 
           <form class="contact-form" id="contact-form" novalidate aria-describedby="contact-form-note">
             <p class="contact-form__notice" id="contact-form-note">
-              This form is not connected to a messaging service. It will validate your details
-              locally, but it will not send or store a message.
+              Your message is sent to the portfolio API and stored privately. Please do not
+              include sensitive information.
             </p>
             <div class="form-grid">
               <div class="form-field">
@@ -326,7 +326,7 @@
               </div>
             </div>
             <div class="contact-form__actions">
-              <button class="button button--primary" type="submit">Check message <span aria-hidden="true">↗</span></button>
+              <button class="button button--primary" type="submit">Send message <span aria-hidden="true">↗</span></button>
               <p class="form-status" id="contact-form-status" role="status" aria-live="polite"></p>
             </div>
           </form>
@@ -374,6 +374,7 @@
       <div class="case-study-content" id="case-study-content">
         <h2 class="case-study__title" id="case-study-title"></h2>
         <p class="case-study__description" id="case-study-description"></p>
+        <p class="case-study__status" id="case-study-status" role="status" aria-live="polite" hidden></p>
         <div class="case-study__sections" id="case-study-sections"></div>
       </div>
     </dialog>
