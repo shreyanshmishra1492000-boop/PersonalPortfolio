@@ -113,7 +113,9 @@
   }
 
   .site-nav.is-open {
+    visibility: visible;
     transform: translateY(var(--space-0));
+    opacity: 1;
   }
 
   .site-nav__links {

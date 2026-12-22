@@ -12,6 +12,7 @@ from app.models import (
     assistant_daily_usage,
     assistant_rate_limit,
     contact_message,
+    contact_rate_limit,
     project,
     skill,
 )

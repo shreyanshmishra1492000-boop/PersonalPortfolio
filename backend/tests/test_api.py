@@ -1,6 +1,9 @@
 import pytest
 from sqlalchemy import func, select
 
+from app.config import Settings, get_settings
+from app.main import app
+from app.models.contact_message import ContactMessage
 from app.models.project import Project
 from app.models.skill import Skill
 from app.seed import seed_database
@@ -10,6 +13,8 @@ def test_health(client):
     response = client.get("/api/v1/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
 
 
 def test_projects_are_paginated_and_filtered(client):
@@ -67,6 +72,41 @@ def test_contact_validation_is_structured(client):
     body = response.json()
     assert body["detail"] == "Validation failed."
     assert len(body["errors"]) >= 4
+
+
+def test_contact_rejects_whitespace_only_fields(client):
+    response = client.post("/api/v1/contact", json={
+        "name": "  ",
+        "email": "visitor@example.com",
+        "subject": "   ",
+        "message": "          ",
+    })
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Validation failed."
+
+
+def test_contact_submission_is_rate_limited(client, db_session, monkeypatch):
+    settings = Settings(
+        _env_file=None,
+        admin_jwt_secret="test-rate-limit-secret-that-is-long-enough",
+        contact_rate_limit_requests=1,
+    )
+    monkeypatch.setitem(app.dependency_overrides, get_settings, lambda: settings)
+    payload = {
+        "name": "Test User",
+        "email": "test@example.com",
+        "subject": "Portfolio message",
+        "message": "This is a test message.",
+    }
+
+    first = client.post("/api/v1/contact", json=payload)
+    limited = client.post("/api/v1/contact", json=payload)
+
+    assert first.status_code == 201
+    assert limited.status_code == 429
+    assert int(limited.headers["retry-after"]) > 0
+    assert db_session.scalar(select(func.count()).select_from(ContactMessage)) == 1
 
 
 def test_contact_returns_only_a_reference(client):

@@ -125,6 +125,12 @@ limits as well.
 The assistant returns a clear unavailable response when the key is missing or the
 provider fails; it does not switch to fabricated or mock answers.
 
+The public contact form is limited per client address (5 submissions per 15 minutes
+by default). Both public rate limits store only HMACs of client addresses and use
+the configured `ADMIN_JWT_SECRET` as the HMAC key. The app uses the direct
+`request.client.host` value and does not trust forwarded headers; configure the
+deployment proxy so that value is set from a trusted source.
+
 Example request:
 
 ```json

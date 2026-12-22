@@ -2,6 +2,8 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class ContactCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
     name: str = Field(min_length=2, max_length=80)
     email: EmailStr = Field(max_length=254)
     subject: str = Field(min_length=3, max_length=120)

@@ -5,8 +5,8 @@
   --color-background-deep: #111111;
   --color-surface: #292929;
   --color-surface-raised: #31302f;
-  --color-accent: #d9633d;
-  --color-accent-strong: #e27754;
+  --color-accent: #ed7653;
+  --color-accent-strong: #f28260;
   --color-portrait-highlight: #d86b47;
   --color-portrait-base: #b54b2b;
   --color-accent-contrast: #171412;
@@ -14,7 +14,7 @@
   --color-portrait-border: rgb(245 245 245 / 38%);
   --color-text-primary: #f5f5f5;
   --color-text-secondary: #aaa6a3;
-  --color-text-muted: #888888;
+  --color-text-muted: #9a9a9a;
   --color-border: rgb(245 245 245 / 14%);
   --color-border-strong: rgb(245 245 245 / 30%);
   --color-focus: #f6a083;

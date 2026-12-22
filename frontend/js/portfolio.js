@@ -103,11 +103,15 @@ function createProjectCard(project) {
 
   const visual = createElement("div", "project-card__visual");
   const image = createElement("img", "project-card__image");
-  image.src = project.image_url || `assets/images/projects/${project.slug}-placeholder.svg`;
   image.alt = `${project.name} project preview`;
   image.width = 960;
   image.height = 600;
   image.loading = "lazy";
+  image.addEventListener("error", () => {
+    image.src = "assets/images/projects/project-placeholder.svg";
+    image.alt = `Placeholder image for ${project.name}`;
+  }, { once: true });
+  image.src = project.image_url || `assets/images/projects/${project.slug}-placeholder.svg`;
   visual.append(image, createElement("span", "project-card__status", project.status));
 
   const content = createElement("div", "project-card__content");
