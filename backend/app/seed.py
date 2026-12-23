@@ -28,7 +28,7 @@ PROJECTS = [
             "Keeping restaurant management, menu updates, and customer ordering coherent across roles.",
             "Representing order progression clearly without treating simulated payments as real transactions.",
         ],
-        "image_url": "/assets/images/projects/campusbite-placeholder.svg",
+        "image_url": "/assets/images/projects/campusbite.webp",
         "github_url": None,
         "live_demo_url": "https://campus-bite-backend-sigma.vercel.app/",
         "display_order": 1,
@@ -54,7 +54,7 @@ PROJECTS = [
             "Coordinating 15-minute holds with booking completion and cancellation refunds.",
             "Keeping operational actions and transaction history auditable.",
         ],
-        "image_url": "/assets/images/projects/seatdesk-placeholder.svg",
+        "image_url": "/assets/images/projects/seatdesk.webp",
         "github_url": None,
         "live_demo_url": "https://seat-desk-pi.vercel.app/",
         "display_order": 2,
@@ -85,7 +85,7 @@ PROJECTS = [
             "Presenting token usage and estimated cost alongside success-rate trends.",
             "Supporting human review as part of the evaluation workflow.",
         ],
-        "image_url": "/assets/images/projects/evalledger-placeholder.svg",
+        "image_url": "/assets/images/projects/evalledger.webp",
         "github_url": None,
         "live_demo_url": "https://eval-ledger.vercel.app/",
         "display_order": 3,
@@ -134,6 +134,7 @@ def seed_database(db: Session) -> None:
             db.add(Project(**project_data))
         else:
             existing.live_demo_url = project_data["live_demo_url"]
+            existing.image_url = project_data["image_url"]
 
     # Insert skills without creating duplicate records.
     for order, (name, category, description) in enumerate(
