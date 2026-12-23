@@ -1,3 +1,4 @@
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -29,7 +30,7 @@ PROJECTS = [
         ],
         "image_url": "/assets/images/projects/campusbite-placeholder.svg",
         "github_url": None,
-        "live_demo_url": None,
+        "live_demo_url": "https://campus-bite-backend-sigma.vercel.app/",
         "display_order": 1,
     },
     {
@@ -55,7 +56,7 @@ PROJECTS = [
         ],
         "image_url": "/assets/images/projects/seatdesk-placeholder.svg",
         "github_url": None,
-        "live_demo_url": None,
+        "live_demo_url": "https://seat-desk-pi.vercel.app/",
         "display_order": 2,
     },
     {
@@ -64,7 +65,12 @@ PROJECTS = [
         "description": "An LLM evaluation and cost regression platform for inspecting usage, reviewing test cases, and comparing models.",
         "status": "Portfolio project",
         "categories": ["Generative AI"],
-        "technology_tags": ["Python", "OpenAI API", "LLM evaluation", "Cost analysis"],
+        "technology_tags": [
+            "Python",
+            "OpenAI API",
+            "LLM evaluation",
+            "Cost analysis",
+        ],
         "features": [
             "Token usage analysis and cost estimation",
             "Test-case evaluation and interactive reviews",
@@ -81,7 +87,7 @@ PROJECTS = [
         ],
         "image_url": "/assets/images/projects/evalledger-placeholder.svg",
         "github_url": None,
-        "live_demo_url": None,
+        "live_demo_url": "https://eval-ledger.vercel.app/",
         "display_order": 3,
     },
 ]
@@ -113,30 +119,50 @@ SKILLS = [
 
 
 def seed_database(db: Session) -> None:
+
+    # Insert new projects or update existing live URLs.
     for order, project_data in enumerate(PROJECTS, start=1):
         project_data["display_order"] = order
-        existing = db.scalar(select(Project).where(Project.slug == project_data["slug"]))
+
+        existing = db.scalar(
+            select(Project).where(
+                Project.slug == project_data["slug"]
+            )
+        )
+
         if existing is None:
             db.add(Project(**project_data))
+        else:
+            existing.live_demo_url = project_data["live_demo_url"]
 
-    for order, (name, category, description) in enumerate(SKILLS, start=1):
-        existing = db.scalar(select(Skill).where(Skill.name == name))
+    # Insert skills without creating duplicate records.
+    for order, (name, category, description) in enumerate(
+        SKILLS, start=1
+    ):
+        existing = db.scalar(
+            select(Skill).where(Skill.name == name)
+        )
+
         if existing is None:
-            db.add(Skill(
-                name=name,
-                category=category,
-                description=description,
-                is_published=True,
-                display_order=order,
-            ))
+            db.add(
+                Skill(
+                    name=name,
+                    category=category,
+                    description=description,
+                    is_published=True,
+                    display_order=order,
+                )
+            )
 
     db.commit()
 
 
 def main() -> None:
     db = SessionLocal()
+
     try:
         seed_database(db)
+        print("Database seeding completed successfully.")
     finally:
         db.close()
 
