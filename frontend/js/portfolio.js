@@ -39,13 +39,96 @@ function createElement(tagName, className, text) {
 
 // Skill cards
 
+const SKILL_IMAGES = Object.freeze({
+  "Python": "python.webp",
+  "FastAPI": "fastapi.webp",
+  "REST APIs": "rest-api.webp",
+  "HTML": "html.webp",
+  "CSS": "css.webp",
+  "Vanilla JavaScript": "javascript.webp",
+  "PostgreSQL": "postgresql.webp",
+  "SQLAlchemy": "sqlalchemy.webp",
+  "Supabase": "supabase.webp",
+  "JWT": "jwt.webp",
+  "Authentication": "authentication.webp",
+  "Authorization": "authorization.webp",
+  "OpenAI API": "openai.webp",
+  "LLM integration": "llm-integration.webp",
+  "LLM evaluation": "llm-evaluation.webp",
+  "Git": "git.webp",
+  "GitHub": "github.webp",
+  "VS Code": "vscode.webp",
+  "Bruno": "bruno.webp",
+  "Postman": "postman.webp",
+  "Swagger": "swagger-docs.webp",
+});
+
+
+// Skill card rendering
+
 function createSkillCard(skill) {
   const card = createElement("article", "skill-card");
 
+  const visual = createElement(
+    "div",
+    "skill-card__visual"
+  );
+
+  const fallback = createElement(
+    "span",
+    "skill-card__fallback",
+    skill.name.slice(0, 2).toUpperCase()
+  );
+
+  fallback.setAttribute("aria-hidden", "true");
+
+  const imageName = Object.hasOwn(SKILL_IMAGES, skill.name)
+    ? SKILL_IMAGES[skill.name]
+    : null;
+
+  if (imageName) {
+    const image = document.createElement("img");
+
+    image.className = "skill-card__image";
+    image.alt = "";
+    image.width = 384;
+    image.height = 384;
+    image.loading = "lazy";
+    image.decoding = "async";
+
+    image.addEventListener(
+      "error",
+      () => {
+        image.remove();
+        visual.append(fallback);
+      },
+      { once: true }
+    );
+
+    image.src = `./assets/images/skills/${imageName}`;
+
+    visual.append(image);
+  } else {
+    visual.append(fallback);
+  }
+
   card.append(
-    createElement("p", "skill-card__category", skill.category),
-    createElement("h3", "skill-card__title", skill.name),
-    createElement("p", "skill-card__description", skill.description),
+    visual,
+    createElement(
+      "p",
+      "skill-card__category",
+      skill.category
+    ),
+    createElement(
+      "h3",
+      "skill-card__title",
+      skill.name
+    ),
+    createElement(
+      "p",
+      "skill-card__description",
+      skill.description
+    )
   );
 
   return card;
