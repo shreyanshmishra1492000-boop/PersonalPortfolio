@@ -88,6 +88,10 @@ img {
   transform: translateY(var(--space-0));
 }
 
+/* ========================================
+   HEADER AND NAVIGATION
+======================================== */
+
 .site-header {
   position: relative;
   z-index: 10;
@@ -177,6 +181,10 @@ img {
 .menu-toggle {
   display: none;
 }
+
+/* ========================================
+   HERO SECTION
+======================================== */
 
 .hero {
   display: flex;
@@ -285,6 +293,10 @@ img {
   height: var(--space-1);
 }
 
+/* ========================================
+   HERO PORTRAIT AND NEON BACKGROUND
+======================================== */
+
 .hero__visual {
   position: relative;
   display: grid;
@@ -296,20 +308,35 @@ img {
   animation: portrait-in 1.15s var(--ease-out) both;
 }
 
+/* Independent orange neon background */
+
 .portrait-disc {
   position: absolute;
   z-index: -2;
   top: 50%;
   left: 50%;
-  width: min(35vw, 31rem);
+  width: min(40vw, 36rem);
   aspect-ratio: 1;
-  transform: translate(-48%, -48%);
-  border-radius: var(--border-radius-pill);
-  background:
-    radial-gradient(circle at 34% 30%, var(--color-accent-strong), transparent 68%),
-    var(--color-accent);
-  box-shadow: 0 0 8rem var(--color-disc-glow);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    #ff6b35 0%,
+    #e85d25 45%,
+    #b83e15 70%,
+    transparent 100%
+  );
+
+  box-shadow:
+    0 0 40px rgba(255, 107, 53, 0.55),
+    0 0 90px rgba(255, 107, 53, 0.35),
+    0 0 140px rgba(255, 107, 53, 0.15);
+
+  pointer-events: none;
 }
+
+/* Decorative circular rings */
 
 .portrait-orbit {
   position: absolute;
@@ -331,31 +358,58 @@ img {
   border-color: var(--color-orbit-soft);
 }
 
+/* Photograph container */
+
 .portrait-frame {
   position: relative;
+  z-index: 2;
   width: var(--size-portrait-width);
   max-width: 31rem;
   height: var(--size-portrait-height);
   max-height: 39rem;
-  align-self: end;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+
+  isolation: isolate;
 }
+
+/* Original photograph without any color effects */
 
 .portrait-frame__image {
+  position: relative;
+  z-index: 2;
+
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center top;
-  border-radius: var(--border-radius-portrait);
-  filter: saturate(0.78);
-  mix-blend-mode: screen;
+
+  object-fit: contain;
+  object-position: center;
+
+  border-radius: 0;
+
+  filter: none;
+  mix-blend-mode: normal;
+  opacity: 1;
+
+  display: block;
 }
 
+/* Preserve original image colors in light mode */
+
 [data-theme="light"] .portrait-frame__image {
-  mix-blend-mode: multiply;
+  filter: none;
+  mix-blend-mode: normal;
+  opacity: 1;
 }
+
+/* Portrait index label */
 
 .portrait-frame__index {
   position: absolute;
+  z-index: 3;
   right: var(--space-4);
   bottom: var(--space-4);
   padding: var(--space-2) var(--space-3);
@@ -397,6 +451,10 @@ img {
   writing-mode: vertical-rl;
 }
 
+/* ========================================
+   HERO FOOTER
+======================================== */
+
 .hero__footer {
   position: relative;
   display: grid;
@@ -430,8 +488,8 @@ img {
   border-radius: var(--border-radius-pill);
   color: var(--color-accent);
   transition:
-    color var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
     transform var(--duration-fast) var(--ease-standard);
 }
 
@@ -486,6 +544,10 @@ img {
   height: var(--space-0);
   scroll-margin-top: var(--size-header);
 }
+
+/* ========================================
+   BUTTONS
+======================================== */
 
 .button {
   display: inline-flex;
@@ -557,6 +619,10 @@ img {
   transition: transform var(--duration-fast) var(--ease-standard);
 }
 
+/* ========================================
+   THEME TOGGLE
+======================================== */
+
 .theme-toggle {
   display: grid;
   width: var(--space-10);
@@ -597,6 +663,10 @@ img {
 [data-theme="light"] .theme-toggle__icon--moon {
   display: block;
 }
+
+/* ========================================
+   ANIMATIONS
+======================================== */
 
 @keyframes rise-in {
   from {

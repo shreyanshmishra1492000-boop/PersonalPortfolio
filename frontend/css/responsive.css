@@ -595,3 +595,294 @@
     animation: none;
   }
 }
+/* ========================================
+   PHASE 09 — CIRCULAR PROFILE PORTRAIT
+======================================== */
+
+/* Hero visual container */
+
+.hero__visual {
+  --portrait-diameter: min(35vw, 30rem);
+
+  position: relative;
+  display: grid;
+  min-height: 34rem;
+
+  align-items: center;
+  justify-items: center;
+
+  isolation: isolate;
+  margin: var(--space-0);
+
+  animation: portrait-in 1.15s var(--ease-out) both;
+}
+
+/* Orange neon halo behind the photograph */
+
+.portrait-disc,
+[data-theme="light"] .portrait-disc {
+  position: absolute;
+  z-index: -2;
+
+  top: 50%;
+  left: 50%;
+
+  width: var(--portrait-diameter);
+  height: auto;
+  aspect-ratio: 1;
+
+  transform: translate(-50%, -50%);
+
+  border-radius: 50%;
+  background: #ff6b35;
+
+  box-shadow:
+    0 0 15px rgba(255, 107, 53, 0.95),
+    0 0 35px rgba(255, 107, 53, 0.75),
+    0 0 65px rgba(255, 107, 53, 0.50),
+    0 0 100px rgba(255, 107, 53, 0.30),
+    0 0 140px rgba(255, 107, 53, 0.15);
+
+  pointer-events: none;
+}
+
+/* Decorative orbit rings */
+
+.portrait-orbit {
+  position: absolute;
+  z-index: -1;
+
+  top: 50%;
+  left: 50%;
+
+  aspect-ratio: 1;
+
+  transform: translate(-50%, -50%);
+
+  border: var(--border-width-hairline)
+    solid var(--color-orbit);
+
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+.portrait-orbit--outer {
+  width: calc(var(--portrait-diameter) * 1.22);
+}
+
+.portrait-orbit--inner {
+  width: calc(var(--portrait-diameter) * 1.11);
+
+  border-color: var(--color-orbit-soft);
+}
+
+/* Circular photograph container */
+
+.portrait-frame {
+  position: relative;
+  z-index: 2;
+
+  width: var(--portrait-diameter);
+  height: auto;
+
+  max-width: 100%;
+  max-height: none;
+
+  aspect-ratio: 1;
+
+  display: grid;
+  place-items: center;
+
+  align-self: center;
+
+  border-radius: 50%;
+
+  isolation: isolate;
+}
+
+/* Original photograph */
+
+.portrait-frame__image,
+[data-theme="light"] .portrait-frame__image {
+  position: relative;
+  z-index: 2;
+
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  aspect-ratio: 1;
+
+  object-fit: cover;
+  object-position: center 65%;
+
+  border-radius: 50%;
+
+  filter: none;
+  mix-blend-mode: normal;
+  opacity: 1;
+
+  box-shadow: none;
+}
+
+/* Portrait index positioned outside photograph */
+
+.portrait-frame__index {
+  position: absolute;
+  z-index: 3;
+
+  right: 0;
+  bottom: -2rem;
+
+  padding: var(--space-2) var(--space-3);
+
+  border: var(--border-width-hairline)
+    solid var(--color-portrait-border);
+
+  border-radius: var(--border-radius-pill);
+
+  background: var(--color-background);
+  color: var(--color-text-secondary);
+
+  font-family: var(--font-mono);
+  font-size: var(--font-size-micro);
+  letter-spacing: var(--letter-spacing-label);
+}
+
+/* Decorative text */
+
+.visual-note {
+  position: absolute;
+  z-index: 3;
+
+  right: 0;
+  bottom: 5%;
+
+  display: flex;
+  align-items: center;
+
+  gap: var(--space-3);
+
+  color: var(--color-text-secondary);
+
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-heading);
+}
+
+.visual-note__line {
+  width: var(--space-8);
+  height: var(--border-width-hairline);
+
+  background: var(--color-accent);
+}
+
+/* Decorative coordinate */
+
+.visual-coordinate {
+  position: absolute;
+
+  top: 20%;
+  left: 0;
+
+  color: var(--color-text-muted);
+
+  font-family: var(--font-mono);
+  font-size: var(--font-size-micro);
+  letter-spacing: var(--letter-spacing-label);
+
+  writing-mode: vertical-rl;
+}
+
+/* ========================================
+   TABLET RESPONSIVE STYLING
+======================================== */
+
+@media (max-width: 1024px) {
+  .hero__visual {
+    --portrait-diameter: min(36vw, 27rem);
+
+    min-height: 30rem;
+  }
+}
+
+/* ========================================
+   SMALL TABLETS
+======================================== */
+
+@media (max-width: 900px) {
+  .hero__visual {
+    --portrait-diameter: min(66vw, 27rem);
+
+    min-height: calc(var(--portrait-diameter) + 5rem);
+  }
+
+  .portrait-frame {
+    width: var(--portrait-diameter);
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .portrait-disc,
+  .portrait-orbit {
+    top: 50%;
+  }
+}
+
+/* ========================================
+   MOBILE RESPONSIVE STYLING
+======================================== */
+
+@media (max-width: 600px) {
+  .hero__visual {
+    --portrait-diameter: min(72vw, 23rem);
+
+    min-height: calc(var(--portrait-diameter) + 4rem);
+
+    margin-top: 0;
+  }
+
+  .portrait-frame {
+    width: var(--portrait-diameter);
+    height: auto;
+
+    aspect-ratio: 1;
+  }
+
+  .portrait-disc,
+  .portrait-orbit {
+    top: 50%;
+  }
+
+  .portrait-disc,
+  [data-theme="light"] .portrait-disc {
+    box-shadow:
+      0 0 15px rgba(255, 107, 53, 0.85),
+      0 0 35px rgba(255, 107, 53, 0.60),
+      0 0 65px rgba(255, 107, 53, 0.30);
+  }
+
+  .portrait-frame__index {
+    right: 0;
+    bottom: -1.75rem;
+  }
+
+  .visual-note {
+    display: none;
+  }
+
+  .visual-coordinate {
+    display: none;
+  }
+}
+
+/* ========================================
+   REDUCED MOTION ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__visual {
+    animation: none;
+  }
+}
